@@ -1,15 +1,18 @@
-{
-  "name": "Flutter Codespace",
-  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
-  "features": {
-    "ghcr.io/devcontainers/features/git:1": {}
-  },
-  "postCreateCommand": "bash .devcontainer/setup-flutter.sh",
-  "forwardPorts": [8080],
-  "portsAttributes": {
-    "8080": {
-      "label": "Flutter Web Preview",
-      "onAutoForward": "openPreview"
-    }
-  }
-}
+#!/usr/bin/env bash
+set -e
+
+sudo apt-get update && sudo apt-get install -y \
+  curl git unzip xz-utils zip libglu1-mesa clang cmake ninja-build pkg-config libgtk-3-dev
+
+if [ ! -d "/opt/flutter" ]; then
+  sudo git clone https://github.com/flutter/flutter.git -b stable --depth 1 /opt/flutter
+  sudo chown -R "$(whoami)":"$(whoami)" /opt/flutter
+fi
+
+if ! grep -q '/opt/flutter/bin' "$HOME/.bashrc"; then
+  echo 'export PATH="/opt/flutter/bin:$PATH"' >> "$HOME/.bashrc"
+fi
+
+export PATH="/opt/flutter/bin:$PATH"
+flutter config --enable-web
+flutter precache --web
